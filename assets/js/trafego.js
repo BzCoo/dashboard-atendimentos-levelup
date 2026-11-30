@@ -1,6 +1,6 @@
 /* Central LevelUp › Tráfego › Saldos (Dev e Gestor): saldo de cada conta de anúncio, quanto ainda dura,
    limite de aviso por conta e histórico dos avisos de saldo baixo. Clientes não veem esta página. */
-import { $, $$, el, clone, rpc, fmt, toast } from './core.js?v=202611231241';
+import { $, $$, el, clone, rpc, fmt, toast } from './core.js?v=202611301417';
 
 const CRIT = 2, ATENC = 5;   // dias de saldo: vermelho abaixo de 2, amarelo abaixo de 5
 

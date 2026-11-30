@@ -1,6 +1,6 @@
 /* Central LevelUp › Tráfego › Resultados (Dev e Gestor): gasto e resultado por cliente e ranking de anúncios de todas as contas.
    Gasto e conversas vêm do Meta; leads, avanço e venda vêm do CRM (lead ligado ao anúncio pela mensagem de origem). */
-import { $, $$, el, clone, rpc, fmt, toast } from './core.js?v=202611231241';
+import { $, $$, el, clone, rpc, fmt, toast } from './core.js?v=202611301417';
 
 const MIN_GASTO_SEM_RESULTADO = 50;   // R$ gastos no período sem nenhuma conversa nem lead
 const div = (a, b) => (Number(b) > 0 ? Number(a) / Number(b) : null);

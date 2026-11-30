@@ -1,4 +1,4 @@
-import { fmt, isNum } from './fmt.js?v=202611231241';
+import { fmt, isNum } from './fmt.js?v=202611301417';
 
 /* Plano de ação do relatório: regras sobre os números do período.
    Cada regra devolve { peso, titulo, acoes[], meta }: o título já traz o número do problema,
@@ -21,7 +21,7 @@ export const diagnosticar = (d, escopo, metaLoja) => {
   const total = n(k.atendimentos);
   const out = [];
   if (!total) {
-    if (n(k.atendimentos_ant) >= 10) out.push({ peso: 90, titulo: `Nenhum lead novo (antes ${fmt.int(k.atendimentos_ant)})`, acoes: ['Hoje: conferir se as campanhas estão ativas no Meta e se o WhatsApp da loja segue conectado ao CRM'], meta: 'voltar a receber leads em até 24 h' });
+    if (n(k.atendimentos_ant) >= 10) out.push({ peso: 90, titulo: `Nenhum lead novo (antes ${fmt.int(k.atendimentos_ant)})`, acoes: ['Hoje: conferir se o WhatsApp da loja segue conectado ao CRM e se os leads estão entrando no funil'], meta: 'voltar a receber leads em até 24 h' });
     return out;
   }
 
@@ -62,33 +62,14 @@ export const diagnosticar = (d, escopo, metaLoja) => {
       : { peso: 30, titulo: `${fmt.int(total)} leads e nenhuma venda no CRM`, acoes: ['A partir de hoje: toda venda vai para a etapa de venda (ou marcada como ganha) no mesmo dia'], meta: 'vendas aparecendo no relatório' });
   }
 
-  // 6. Volume caiu
+  // 6. Volume caiu (o plano fica só no atendimento; tráfego e Meta são tratados pela equipe de tráfego)
   if (isNum(k.var_atendimentos) && k.var_atendimentos <= -25 && n(k.atendimentos_ant) >= 20) {
-    const inv = d.inv?.total;
-    const acoes = isNum(inv?.var_investimento) && inv.var_investimento <= -15
-      ? [`Esta semana: o investimento caiu ${fmt.sinal(inv.var_investimento, 'pct')}; decidir se volta ao orçamento anterior`]
-      : ['Hoje: conferir no Meta se alguma campanha foi pausada ou reprovada', 'Esta semana: subir criativos novos com os veículos mais procurados'];
-    out.push({ peso: 30 - k.var_atendimentos / 2, titulo: `Leads caíram ${fmt.sinal(k.var_atendimentos, 'pct')} (${fmt.int(total)} contra ${fmt.int(k.atendimentos_ant)})`, acoes, meta: `voltar a ${fmt.int(k.atendimentos_ant)} leads` });
+    out.push({ peso: 30 - k.var_atendimentos / 2, titulo: `Leads caíram ${fmt.sinal(k.var_atendimentos, 'pct')} (${fmt.int(total)} contra ${fmt.int(k.atendimentos_ant)})`, acoes: ['Hoje: conferir se o WhatsApp da loja segue conectado ao CRM e se todo lead novo está entrando no funil'], meta: `voltar a ${fmt.int(k.atendimentos_ant)} leads` });
   }
-
-  // 7. Custo por atendimento
-  const t = d.inv?.total;
-  if (t && isNum(t.custo_atend) && isNum(t.custo_atend_ant) && t.custo_atend_ant > 0) {
-    const varC = 100 * (t.custo_atend - t.custo_atend_ant) / t.custo_atend_ant;
-    const acimaMeta = isNum(meta.meta_custo_atend) && t.custo_atend > meta.meta_custo_atend;
-    if (varC >= 20 || acimaMeta) out.push({ peso: 25 + Math.min(varC, 40), titulo: `Custo por atendimento subiu para ${fmt.brl(t.custo_atend)} (antes ${fmt.brl(t.custo_atend_ant)})`, acoes: ['Esta semana: pausar os anúncios com conversa mais cara e reforçar os mais baratos'], meta: `até ${fmt.brl(acimaMeta ? meta.meta_custo_atend : t.custo_atend_ant)} por atendimento` });
-  }
-  if (t && n(t.empresas_sem_dados)) out.push({ peso: 20, titulo: `Sem dados do Meta: ${lista(t.nomes_sem_dados || [])}`, acoes: ['Conferir a conexão da conta de anúncios com o painel'], meta: null });
 
   // 8. Vendedores
   const baixos = vend.length < 2 ? [] : vend.filter((x) => n(x.atendimentos) >= 8 && isNum(x.taxa_resposta) && x.taxa_resposta < 60);
   if (baixos.length) out.push({ peso: 38, titulo: `${lista(baixos.slice(0, 3).map((x) => `${x.vendedor} respondeu só ${fmt.pct(x.taxa_resposta)}`))}`, acoes: [`Hoje: ${lista(baixos.slice(0, 3).map((x) => x.vendedor))} retoma${baixos.length > 1 ? 'm' : ''} os leads sem resposta e confere se o WhatsApp está conectado`], meta: 'todos acima de 80% de resposta' });
-
-  // 9. Anúncios que não avançam
-  const vs = (d.ads?.veiculos || []).filter((v) => n(v.leads) >= 10);
-  const ruins = vs.filter((v) => !n(v.avancaram) && !n(v.vendas));
-  const bom = [...vs].filter((v) => n(v.avancaram) > 0).sort((a, b) => n(b.avancaram) / n(b.leads) - n(a.avancaram) / n(a.leads))[0];
-  if (ruins.length) out.push({ peso: 22, titulo: `${lista(ruins.slice(0, 2).map((v) => `${v.veiculo} (${fmt.int(v.leads)} leads)`))} sem nenhum avanço`, acoes: ['Hoje: conferir se o veículo ainda está disponível e se o preço do anúncio bate com a loja'].concat(bom ? [`Passar parte da verba para ${bom.veiculo}, que mais avança no funil`] : []), meta: null });
 
   // 10. Várias lojas: onde agir primeiro
   if (escopo.multi && (d.porLoja || []).length > 1) {
