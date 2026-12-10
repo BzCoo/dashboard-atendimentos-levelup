@@ -11,9 +11,9 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://jlhhlqvukhmdeomnvcnf.supabase.co" crossorigin>
 <link rel="preload" href="assets/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/base.css?v=202611301417">
-<link rel="stylesheet" href="assets/app.css?v=202611301417">
-<script type="module" src="assets/js/main.js?v=202611301417"></script>
+<link rel="stylesheet" href="assets/base.css?v=202612101130">
+<link rel="stylesheet" href="assets/app.css?v=202612101130">
+<script type="module" src="assets/js/main.js?v=202612101130"></script>
 </head>
 <body>
 <a class="lu-skip" href="#conteudo">Pular para o conteúdo</a>
@@ -757,9 +757,9 @@
     <div>
       <span class="lu-eyebrow"><b>EQUIPE</b> Comunicação</span>
       <h1 class="lu-h2">Bom dia</h1>
-      <p class="lu-sub">Mensagem de segunda a sexta às 9h15 nos grupos com a etiqueta CRM no WhatsApp (não sai em feriados nacionais). Edite o texto de cada dia, escolha quem recebe e veja como fica.</p>
+      <p class="lu-sub">Mensagem nos grupos com a etiqueta CRM no WhatsApp. Pode sair sozinha de segunda a sexta às 9h15 (não sai em feriados nacionais) ou na hora, pelo botão "Enviar agora". Edite o texto de cada dia, escolha quem recebe e veja como fica.</p>
     </div>
-    <label class="lu-bd-liga"><input type="checkbox" class="lu-switch f-bd-ativo" role="switch"><span class="slot-bd-estado">Ligado</span></label>
+    <label class="lu-bd-liga"><input type="checkbox" class="lu-switch f-bd-ativo" role="switch"><span><b>Automático às 9h15</b> <span class="muted slot-bd-estado">Ligado</span></span></label>
   </div>
   <p class="lu-help slot-bd-info"></p>
   <div class="lu-shell"><div class="lu-core">
@@ -794,10 +794,19 @@
         </div>
       </div>
       <p class="lu-msg erro" hidden></p>
-      <div class="lu-dialog-foot"><span class="muted slot-bd-sujo"></span><button class="lu-primary act-bd-salvar" type="submit">Salvar</button></div>
+      <div class="lu-dialog-foot"><span class="muted slot-bd-sujo"></span><button class="lu-ghost act-bd-enviar" type="button">Enviar agora</button><button class="lu-primary act-bd-salvar" type="submit">Salvar</button></div>
     </form>
   </div></div>
 </template>
+
+<dialog id="dlg-bd-enviar" class="lu-dialog" aria-labelledby="dlg-bd-enviar-t">
+  <form method="dialog" class="lu-form">
+    <h2 class="lu-h3" id="dlg-bd-enviar-t">Enviar o bom dia agora?</h2>
+    <p class="slot-bd-env-resumo"></p>
+    <p class="lu-help">Sai na hora pelo WhatsApp, um grupo a cada 5 segundos, com o texto salvo. Não dá para cancelar depois de começar.</p>
+    <div class="lu-dialog-foot"><button class="lu-ghost" value="nao" type="submit">Cancelar</button><button class="lu-primary" value="sim" type="submit">Enviar agora</button></div>
+  </form>
+</dialog>
 
 <template id="tpl-disparos">
   <div class="lu-page-head">

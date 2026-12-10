@@ -1,6 +1,7 @@
 /* Central LevelUp › Bom dia: textos de segunda a sexta, liga/desliga e grupos que recebem.
    Quem envia é o fluxo n8n "WhatsApp - Bom dia grupos etiqueta CRM" (9h15), que lê esta configuração no banco. */
-import { $, $$, el, clone, rpc, fmt, toast } from './core.js?v=202611301417';
+import { $, $$, el, clone, rpc, fmt, toast, sb } from './core.js?v=202612101130';
+import { N8N_BOMDIA } from './config.js?v=202612101130';
 
 const DIAS = { segunda: 'segunda', terca: 'terça', quarta: 'quarta', quinta: 'quinta', sexta: 'sexta' };
 const formatar = (alvo, texto) => {
@@ -23,7 +24,7 @@ export const renderBomDia = async (main) => {
   let textos = {}, excluidos = new Set(), grupos = [], sujo = false;
 
   const marcarSujo = (v = true) => { sujo = v; $('.slot-bd-sujo', main).textContent = v ? 'Alterações não salvas' : ''; };
-  const estado = () => { $('.slot-bd-estado', main).textContent = sw.checked ? 'Ligado' : 'Desligado'; };
+  const estado = () => { $('.slot-bd-estado', main).textContent = sw.checked ? 'ligado' : 'desligado (só sai pelo botão Enviar agora)'; };
   const trocarDia = (d, salvarAtual = true) => {
     if (salvarAtual) textos[dia] = ta.value;
     dia = d;
@@ -79,9 +80,35 @@ export const renderBomDia = async (main) => {
     const b = $('.act-bd-salvar', form); b.disabled = true;
     try {
       await rpc('atend_bomdia_salvar', { p_ativo: sw.checked, p_textos: textos, p_excluidos: [...excluidos] });
-      marcarSujo(false); toast('Bom dia salvo. Vale a partir do próximo envio (9h15).');
+      marcarSujo(false); toast(sw.checked ? 'Bom dia salvo. Vale a partir do próximo envio (9h15).' : 'Bom dia salvo. O automático está desligado: envie pelo botão quando quiser.');
     } catch (er) { const m = $('.lu-msg', form); m.textContent = er.message; m.hidden = false; }
     b.disabled = false;
+  });
+  // Enviar agora: salva o que estiver na tela e pede ao fluxo do n8n para mandar o texto do dia escolhido
+  const dlgEnv = $('#dlg-bd-enviar');
+  $('.act-bd-enviar', form).addEventListener('click', () => {
+    textos[dia] = ta.value;
+    if (!String(textos[dia] || '').trim()) return toast('O texto de ' + DIAS[dia] + ' está vazio.', true);
+    const n = grupos.filter((g) => !excluidos.has(g.jid) && !g.pausado).length;
+    if (!n) return toast('Marque ao menos um grupo.', true);
+    $('.slot-bd-env-resumo', dlgEnv).textContent = 'Texto de ' + DIAS[dia] + ' para ' + n + (n === 1 ? ' grupo' : ' grupos') + (sujo ? '. As alterações da tela serão salvas antes.' : '.');
+    dlgEnv.returnValue = ''; dlgEnv.showModal();
+  });
+  dlgEnv.addEventListener('close', async () => {
+    if (dlgEnv.returnValue !== 'sim') return;
+    const b = $('.act-bd-enviar', form); b.disabled = true; b.textContent = 'Enviando…';
+    try {
+      if (sujo) { await rpc('atend_bomdia_salvar', { p_ativo: sw.checked, p_textos: textos, p_excluidos: [...excluidos] }); marcarSujo(false); }
+      const { data } = await sb.auth.getSession();
+      const token = data?.session?.access_token;
+      if (!token) throw new Error('Faça login de novo.');
+      // text/plain evita a checagem prévia de CORS; o fluxo lê o token do corpo e confere se é da equipe
+      const r = await fetch(N8N_BOMDIA, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token, dia }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) throw new Error(j.message || 'O envio não respondeu. Tente de novo em alguns minutos.');
+      toast('Bom dia saindo agora (texto de ' + DIAS[dia] + '). Leva uns segundos por grupo.');
+    } catch (er) { toast('Não foi possível enviar: ' + er.message, true); }
+    b.disabled = false; b.textContent = 'Enviar agora';
   });
   const sair = (e) => { if (sujo) { e.preventDefault(); e.returnValue = ''; } };
   window.addEventListener('beforeunload', sair);
@@ -91,7 +118,7 @@ export const renderBomDia = async (main) => {
     const c = d.config || {};
     textos = { ...(c.textos || {}) }; excluidos = new Set(c.excluidos || []); grupos = d.grupos || [];
     sw.checked = c.ativo !== false; estado();
-    $('.slot-bd-info', main).textContent = (c.ultimo_envio ? 'Último envio: ' + fmt.dt(c.ultimo_envio) + ' para ' + (c.ultimo_total ?? '?') + ' grupos. ' : '')
+    $('.slot-bd-info', main).textContent = (c.ultimo_envio ? 'Último envio: ' + fmt.dt(c.ultimo_envio) + ' para ' + (c.ultimo_total ?? '?') + ' grupos' + (c.ultimo_origem === 'manual' ? ' (pelo botão)' : '') + '. ' : '')
       + (d.lista_do_whatsapp ? '' : 'A lista exata dos grupos com etiqueta CRM chega do WhatsApp no próximo envio; por enquanto aparecem os grupos de CRM do painel.');
     desenharGrupos(); trocarDia(dia, false); marcarSujo(false);
   } catch (e) { boxG.replaceChildren(el('div', { class: 'lu-fail', text: e.message })); }

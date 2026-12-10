@@ -1,6 +1,6 @@
 import * as d3 from 'https://cdn.jsdelivr.net/npm/d3@7/+esm';
-import { ACC, PREV, GRID, DEEP, MUTED, fmt, nf0, isNum } from './core.js?v=202611301417';
-import { etapasVisiveis } from './relatorio-texto.js?v=202611301417';
+import { ACC, PREV, GRID, DEEP, MUTED, fmt, nf0, isNum } from './core.js?v=202612101130';
+import { etapasVisiveis } from './relatorio-texto.js?v=202612101130';
 export { etapasVisiveis };
 
 export { d3 };
