@@ -11,9 +11,9 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://jlhhlqvukhmdeomnvcnf.supabase.co" crossorigin>
 <link rel="preload" href="assets/fonts/geist-variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/base.css?v=202612101130">
-<link rel="stylesheet" href="assets/app.css?v=202612101130">
-<script type="module" src="assets/js/main.js?v=202612101130"></script>
+<link rel="stylesheet" href="assets/base.css?v=202612111106">
+<link rel="stylesheet" href="assets/app.css?v=202612111106">
+<script type="module" src="assets/js/main.js?v=202612111106"></script>
 </head>
 <body>
 <a class="lu-skip" href="#conteudo">Pular para o conteúdo</a>
@@ -98,6 +98,7 @@
       <a href="#/painel" data-rota="painel"><i aria-hidden="true">◧</i><span>Painel</span></a>
       <p class="grp">Comunicação</p>
       <a href="#/relatorio" data-rota="relatorio"><i aria-hidden="true">✉</i><span>Relatórios</span></a>
+      <a href="#/diagnostico" data-rota="diagnostico"><i aria-hidden="true">▤</i><span>Relatórios PDF</span></a>
       <a href="#/disparos" data-rota="disparos"><i aria-hidden="true">➤</i><span>Disparos</span></a>
       <a href="#/bomdia" data-rota="bomdia"><i aria-hidden="true">☀</i><span>Bom dia</span></a>
       <p class="grp">Tráfego</p>
@@ -883,6 +884,56 @@
     <div class="lu-head"><div><h2 class="lu-h3">Pausar grupos</h2><p class="lu-sub">Grupo pausado não recebe disparos (nem os agendados) até ser liberado.</p></div></div>
     <div class="lu-shell"><div class="lu-core"><div class="lu-dsp-pausa slot-pausa"></div></div></div>
   </section>
+</template>
+
+<template id="tpl-diagnostico">
+  <div class="lu-page-head">
+    <div>
+      <span class="lu-eyebrow"><b>EQUIPE</b> Comunicação</span>
+      <h1 class="lu-h2">Relatórios PDF</h1>
+      <p class="lu-sub">Diagnóstico comercial para a diretoria do cliente: demanda por horário, velocidade de resposta por consultor, temas das conversas, funil do CRM e plano de 90 dias. Os textos saem prontos e você pode editar antes de baixar o PDF.</p>
+    </div>
+  </div>
+  <section class="lu-section dg-gerar">
+    <div class="lu-shell"><div class="lu-core">
+      <form class="dg-form" novalidate>
+        <div class="dg-form-linha">
+          <label class="lu-field dg-f-cli">Cliente<select class="f-dg-cli" required><option value="">Carregando…</option></select></label>
+          <label class="lu-field">De<input type="date" class="f-dg-ini" required></label>
+          <label class="lu-field">Até<input type="date" class="f-dg-fim" required></label>
+        </div>
+        <fieldset class="dg-horario">
+          <legend>Horário comercial da loja</legend>
+          <label>Segunda a sexta <input type="time" class="f-dg-sem-a" value="08:00" aria-label="Abre de segunda a sexta"> às <input type="time" class="f-dg-sem-b" value="18:00" aria-label="Fecha de segunda a sexta"></label>
+          <label><input type="checkbox" class="f-dg-sab" checked> Sábado <input type="time" class="f-dg-sab-a f-dg-sab-h" value="08:00" aria-label="Abre no sábado"> às <input type="time" class="f-dg-sab-b f-dg-sab-h" value="13:00" aria-label="Fecha no sábado"></label>
+        </fieldset>
+        <div class="dg-form-pe">
+          <button type="submit" class="lu-primary act-dg-gerar">Gerar relatório</button>
+          <p class="lu-msg slot-dg-status" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+    </div></div>
+  </section>
+  <section class="lu-section dg-hist">
+    <div class="lu-head"><div><h2 class="lu-h3">Relatórios gerados</h2><p class="lu-sub">Abra para revisar, editar os textos e baixar o PDF.</p></div></div>
+    <div class="lu-shell"><div class="lu-core"><div class="lu-table-wrap"><table class="lu-table dg-tabela"><thead><tr><th class="txt">Cliente</th><th class="txt">Período</th><th>Leads novos</th><th class="txt hide-sm">Gerado</th><th class="txt hide-sm">Textos</th><th class="txt"><span class="lu-sr">Ações</span></th></tr></thead><tbody class="slot-dg-lista"></tbody></table></div>
+    <p class="lu-help slot-dg-vazio" hidden>Nenhum relatório ainda. Escolha o cliente e o período acima.</p></div></div>
+  </section>
+  <div class="dg-topo slot-dg-topo" hidden>
+    <div class="dg-barra">
+      <button type="button" class="lu-ghost sm act-dg-voltar">← Relatórios</button>
+      <b class="slot-dg-titulo"></b>
+      <div class="dg-barra-acts">
+        <button type="button" class="lu-ghost sm act-dg-lista" hidden>Lista de conversas (CSV)</button>
+        <button type="button" class="lu-ghost sm act-dg-editar" aria-pressed="false">Editar textos</button>
+        <button type="button" class="lu-ghost sm act-dg-salvar" hidden>Salvar textos</button>
+        <button type="button" class="lu-primary sm act-dg-pdf">Baixar PDF</button>
+      </div>
+    </div>
+    <p class="lu-help trf-aviso slot-dg-aviso" role="status" hidden></p>
+    <p class="lu-help dg-dica">No PDF, escolha "Salvar como PDF" e deixe as margens em "Nenhuma" e "Gráficos de fundo" ligado.</p>
+  </div>
+  <div class="slot-dg-visor"></div>
 </template>
 
 <template id="tpl-trafego-res">

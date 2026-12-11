@@ -1,22 +1,23 @@
-import { sb, $, $$, clone, rpc, toast, lerRota, irPara, trocarFiltros, LOGO, RETORNO_AUTH, URL_SITE, baixarCsv, temaSalvo, aplicarTema } from './core.js?v=202612101130';
-import { renderPainel } from './painel.js?v=202612101130';
-import { renderAcessos } from './acessos.js?v=202612101130';
-import { renderRelatorio } from './relatorio.js?v=202612101130';
-import { renderMetas } from './metas.js?v=202612101130';
-import { renderEtapas } from './etapas.js?v=202612101130';
-import { renderVendedor } from './vendedor.js?v=202612101130';
-import { renderSaude } from './saude.js?v=202612101130';
-import { renderContas } from './contas.js?v=202612101130';
-import { renderBomDia } from './bomdia.js?v=202612101130';
-import { renderDisparos } from './disparos.js?v=202612101130';
-import { renderControle } from './controle.js?v=202612101130';
-import { renderAutomacoes } from './automacoes.js?v=202612101130';
-import { renderTrafegoResultados } from './trafego-resultados.js?v=202612101130';
-import { renderTrafego } from './trafego.js?v=202612101130';
+import { sb, $, $$, clone, rpc, toast, lerRota, irPara, trocarFiltros, LOGO, RETORNO_AUTH, URL_SITE, baixarCsv, temaSalvo, aplicarTema } from './core.js?v=202612111106';
+import { renderPainel } from './painel.js?v=202612111106';
+import { renderAcessos } from './acessos.js?v=202612111106';
+import { renderRelatorio } from './relatorio.js?v=202612111106';
+import { renderMetas } from './metas.js?v=202612111106';
+import { renderEtapas } from './etapas.js?v=202612111106';
+import { renderVendedor } from './vendedor.js?v=202612111106';
+import { renderSaude } from './saude.js?v=202612111106';
+import { renderContas } from './contas.js?v=202612111106';
+import { renderBomDia } from './bomdia.js?v=202612111106';
+import { renderDisparos } from './disparos.js?v=202612111106';
+import { renderControle } from './controle.js?v=202612111106';
+import { renderAutomacoes } from './automacoes.js?v=202612111106';
+import { renderTrafegoResultados } from './trafego-resultados.js?v=202612111106';
+import { renderTrafego } from './trafego.js?v=202612111106';
+import { renderDiagnostico } from './diagnostico.js?v=202612111106';
 
 // [título, função, quem pode abrir] — 'equipe' = Dev ou Gestor; 'dev' = só Dev (o banco confere de novo)
 const PAGINAS_ADM = {
-  acessos: ['Acessos', renderAcessos, 'equipe'], disparos: ['Disparos', renderDisparos, 'equipe'], bomdia: ['Bom dia', renderBomDia, 'equipe'], relatorio: ['Relatórios', renderRelatorio, 'equipe'], metas: ['Metas', renderMetas, 'equipe'], trafego: ['Saldos', renderTrafego, 'equipe'], resultados: ['Resultados', renderTrafegoResultados, 'equipe'],
+  acessos: ['Acessos', renderAcessos, 'equipe'], disparos: ['Disparos', renderDisparos, 'equipe'], bomdia: ['Bom dia', renderBomDia, 'equipe'], relatorio: ['Relatórios', renderRelatorio, 'equipe'], diagnostico: ['Relatórios PDF', renderDiagnostico, 'equipe'], metas: ['Metas', renderMetas, 'equipe'], trafego: ['Saldos', renderTrafego, 'equipe'], resultados: ['Resultados', renderTrafegoResultados, 'equipe'],
   etapas: ['Etapas do funil', renderEtapas, 'dev'], saude: ['Saúde dos dados', renderSaude, 'dev'],
   automacoes: ['Automações', renderControle, 'dev'], contas: ['Contas', renderContas, 'dev'], rodar: ['Rodar automações', renderAutomacoes, 'dev'],
 };

@@ -1,4 +1,4 @@
-import { $, el, clone, rpc, fmt, toast } from './core.js?v=202612101130';
+import { $, el, clone, rpc, fmt, toast } from './core.js?v=202612111106';
 
 const DIA = 24 * 3600e3;
 const ACOES = {

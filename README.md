@@ -148,6 +148,16 @@ V=$(date +%Y%m%d%H%M); sed -i -E "s/\?v=[0-9]+/?v=$V/g" index.html assets/js/*.j
   do GHL: `…/#/painel?ghl={{location.id}}` abre já na loja da subconta.
 - **Contas** (`#/contas`, só Dev): renomear, ativar/desativar e SLA de cada subconta; ligar grupos de CRM a cliente/loja; registro de ações.
 
+## Comunicação › Relatórios PDF (Dev e Gestor)
+
+Diagnóstico Comercial de 7 páginas (capa, sumário executivo, demanda por horário, velocidade por consultor, temas e funil, plano de 90 dias, metodologia) no padrão azul-marinho e dourado.
+
+- **Gerar:** escolha o cliente, o período (até 120 dias) e o horário comercial da loja. A página chama o fluxo n8n `DASH ATENDIMENTOS - Diagnóstico comercial (Relatórios PDF)` (webhook `dash-diagnostico`), que confere o login da equipe, calcula os números no banco (`dash_atend.diagnostico_dados`), conta o funil direto no CRM, escreve os textos com IA (com textos por regras de reserva) e salva em `dash_atend.diagnosticos`.
+- **Revisar:** "Editar textos" deixa qualquer texto editável no próprio relatório; "Salvar textos" grava. Números e gráficos vêm dos dados e não mudam.
+- **Baixar PDF:** usa a impressão do navegador em A4 ("Salvar como PDF", margens "Nenhuma", gráficos de fundo ligado).
+- **Lista de conversas (CSV):** contatos com sinal de compra aguardando retorno, para entregar à gestão da loja (fica fora do PDF).
+- Código do fluxo em `n8n/diagnostico/` e banco em `supabase/migrations/25_dash_atend_diagnostico.sql`.
+
 ## Tráfego › Saldos (Dev e Gestor)
 
 - Página `#/trafego`: saldo de cada conta de anúncio (`public.ad_accounts`), gasto médio dos últimos 7 dias, quantos dias o saldo ainda dura, situação da coleta de gasto e o valor de aviso por conta.

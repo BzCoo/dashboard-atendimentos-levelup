@@ -7,3 +7,4 @@ export const FUNCAO_ADMIN = 'atend-admin';
 export const N8N_GRUPOS = 'https://n8n.gabrielcamposia.cloud/webhook/dash-atend-grupos';
 // Fluxo do n8n que manda o bom dia na hora (botão "Enviar agora"; o fluxo confere o login)
 export const N8N_BOMDIA = 'https://n8n.gabrielcamposia.cloud/webhook/dash-bomdia-enviar';
+export const N8N_DIAGNOSTICO = 'https://n8n.gabrielcamposia.cloud/webhook/dash-diagnostico';

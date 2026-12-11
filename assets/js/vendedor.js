@@ -1,7 +1,7 @@
-import { $, $$, clone, rpc, fmt, delta, isNum, irPara, rotuloComp } from './core.js?v=202612101130';
-import { montarFiltros } from './filtros.js?v=202612101130';
-import { tabela, celulasLead } from './painel.js?v=202612101130';
-import * as G from './charts.js?v=202612101130';
+import { $, $$, clone, rpc, fmt, delta, isNum, irPara, rotuloComp } from './core.js?v=202612111106';
+import { montarFiltros } from './filtros.js?v=202612111106';
+import { tabela, celulasLead } from './painel.js?v=202612111106';
+import * as G from './charts.js?v=202612111106';
 
 /* Página de detalhe de um vendedor: #/vendedor?v=<loja:usuario>&de=&ate= */
 export const renderVendedor = async (main, ctx, chave) => {
