@@ -755,7 +755,7 @@ a.lu-ctl-sinal:hover { border-color: var(--lu-ink4); }
 
 .dg-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 8px 0 10px; }
 .dg-kpi { display: grid; align-content: start; gap: 6px; padding: 14px 14px 16px; background: var(--dg-panel); border-top: 2px solid var(--dg-gold); min-height: 30mm; }
-.dg-kpi.prim { border-top-color: var(--dg-navy); }
+.dg-kpi.prim { border-top-color: var(--dg-gold); }
 .dg-kpi b { font-size: 21pt; font-weight: 650; color: var(--dg-navy); line-height: 1.1; }
 .dg-kpi span { font-size: 8.5pt; line-height: 1.4; color: var(--dg-ink2); }
 .dg-achados { display: grid; gap: 12px; }
@@ -764,7 +764,7 @@ a.lu-ctl-sinal:hover { border-color: var(--lu-ink4); }
 .dg-achado .dg-achado-t { font-size: 10.5pt; font-weight: 700; color: var(--dg-navy); margin-bottom: 2px; }
 
 .dg-tab { width: 100%; border-collapse: collapse; font-size: 9.5pt; line-height: 1.45; }
-.dg-tab th { padding: 8px; text-align: left; font-size: 7.5pt; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--dg-ink2); border-bottom: 1.5px solid var(--dg-navy); }
+.dg-tab th { padding: 8px; text-align: left; font-size: 7.5pt; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--dg-ink2); border-bottom: 1.5px solid #c3d4b1; }
 .dg-tab td { padding: 9px 8px; border-bottom: 1px solid var(--dg-line); vertical-align: top; }
 .dg-tab td.idx { color: var(--dg-ink2); width: 4%; }
 .dg-tab strong, .dg-tab b { color: var(--dg-navy); }
@@ -799,7 +799,7 @@ a.lu-ctl-sinal:hover { border-color: var(--lu-ink4); }
 .dg-temas .dg-col-b i { width: 38px; }
 .dg-col-l { font-size: 9pt; color: var(--dg-ink); text-align: center; }
 .dg-fases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
-.dg-fase { border-top: 2px solid var(--dg-navy); padding-top: 10px; }
+.dg-fase { border-top: 2px solid #c3d4b1; padding-top: 10px; }
 .dg-fase.prim { border-top-color: var(--dg-gold); }
 .dg-fase-p { margin: 0; font-size: 7.5pt; letter-spacing: .14em; text-transform: uppercase; color: var(--dg-ink2); }
 .dg-fase .dg-ul { gap: 3px; font-size: 9.5pt; }
