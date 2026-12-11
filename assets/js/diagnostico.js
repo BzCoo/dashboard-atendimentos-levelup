@@ -2,8 +2,8 @@
    Quem calcula e escreve é o fluxo n8n "DASH ATENDIMENTOS - Diagnóstico comercial (Relatórios PDF)":
    números do banco, funil direto do CRM e textos pela IA (com textos padrão de reserva).
    Aqui a equipe gera, revisa e edita os textos, e baixa o PDF (impressão do navegador em A4). */
-import { $, $$, el, clone, rpc, toast, sb, hoje, addDias } from './core.js?v=202612111106';
-import { N8N_DIAGNOSTICO } from './config.js?v=202612111106';
+import { $, $$, el, clone, rpc, toast, sb, hoje, addDias, LOGO } from './core.js?v=202612111156';
+import { N8N_DIAGNOSTICO } from './config.js?v=202612111156';
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const DIAS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
@@ -56,7 +56,8 @@ const definir = (obj, cam, v) => {
 };
 
 /* ---------- Gráficos simples (HTML e SVG, sem biblioteca) ---------- */
-const NAVY = '#111c2e', GOLD = '#c9a227', SLATE = '#9aa5b5';
+// Cores da LevelUp: grafite e verde neon (no papel, o texto em verde usa o tom escuro)
+const NAVY = '#121412', GOLD = '#80ff00', SLATE = '#8a8f98';
 
 const grafHoras = (porHora, horario) => {
   const W = 680, H = 190, base = 168, top = 22, bw = W / 24;
@@ -67,7 +68,7 @@ const grafHoras = (porHora, horario) => {
   svg.setAttribute('aria-label', 'Leads novos por hora do dia');
   const add = (tag, at, txt) => { const e = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(at)) e.setAttribute(k, v); if (txt != null) e.textContent = txt; svg.append(e); return e; };
   const [h0, h1] = (horario?.semana || ['08:00', '18:00']).map((x) => Number(String(x).slice(0, 2)) + Number(String(x).slice(3, 5)) / 60);
-  add('rect', { x: h0 * bw, y: 6, width: (h1 - h0) * bw, height: base - 6, fill: '#eef1f6' });
+  add('rect', { x: h0 * bw, y: 6, width: (h1 - h0) * bw, height: base - 6, fill: '#f1f5ec' });
   add('text', { x: ((h0 + h1) / 2) * bw, y: 16, 'text-anchor': 'middle', class: 'dg-svg-cap' }, 'horário comercial');
   porHora.forEach((x) => {
     const h = ((base - top) * x.n) / max;
@@ -109,6 +110,8 @@ const colunasTemas = (temas) => {
     el('span', { class: 'dg-col-l', text: x.l }))));
 };
 
+const logo = (id, cls) => { const t = document.createElement('template'); t.innerHTML = LOGO(id + '-' + Math.random().toString(36).slice(2, 7), cls); return t.content.firstChild; };
+
 /* ---------- Montagem do relatório (7 páginas A4) ---------- */
 const montar = (r, editando) => {
   const d = r.dados || {}, t = r.textos || {};
@@ -122,7 +125,8 @@ const montar = (r, editando) => {
     if (editando) { e.contentEditable = 'true'; e.spellcheck = true; }
     return e;
   };
-  const cabeca = () => el('div', { class: 'dg-run' }, el('span', { text: `${cliente} · Diagnóstico comercial` }), el('span', { text: 'Level Up Marketing' }));
+  let nLogo = 0;
+  const cabeca = () => el('div', { class: 'dg-run' }, el('span', { text: `${cliente} · Diagnóstico comercial` }), el('span', { class: 'dg-run-marca' }, logo(`dg-lg-${++nLogo}`, 'dg-run-logo'), 'Level Up Marketing'));
   const rodape = (n) => el('div', { class: 'dg-foot' }, el('span', { text: `Confidencial. Preparado exclusivamente para a diretoria da ${cliente}.` }), el('span', { text: String(n) }));
   const pagina = (n, num, rotulo, ...kids) => el('section', { class: 'dg-pg', 'aria-label': `Página ${n}` }, cabeca(),
     el('div', { class: 'dg-body' }, el('p', { class: 'dg-kicker', text: `${String(num).padStart(2, '0')} · ${rotulo}` }), ...kids), rodape(n));
@@ -130,7 +134,7 @@ const montar = (r, editando) => {
 
   // 1. Capa
   const capa = el('section', { class: 'dg-pg dg-capa', 'aria-label': 'Capa' },
-    el('div', { class: 'dg-capa-top' }, el('i'), el('p', { text: 'Level Up Marketing · Inteligência comercial' })),
+    el('div', { class: 'dg-capa-top' }, logo('dg-lg-capa', 'dg-capa-logo'), el('i'), el('p', { text: 'Level Up Marketing · Inteligência comercial' })),
     el('div', { class: 'dg-capa-mid' },
       el('h1', {}, tx('span', 'capa.titulo'), el('br'), el('span', { text: cliente })),
       tx('p', 'capa.subtitulo', { class: 'dg-capa-sub' })),
@@ -185,7 +189,7 @@ const montar = (r, editando) => {
 
   // 5. O que o cliente pergunta e onde o funil trava
   const crm = d.crm || { etapas: [] };
-  const funil = [...(crm.etapas || []).map((e) => ({ l: e.nome, v: e.n })), { l: `Venda registrada (${d.dias} dias)`, v: Number(d.vendas) || 0, cor: '#b4232a' }];
+  const funil = [...(crm.etapas || []).map((e) => ({ l: e.nome, v: e.n })), { l: `Venda registrada (${d.dias} dias)`, v: Number(d.vendas) || 0, cor: '#d23c41' }];
   const maior = Math.max(...funil.map((x) => x.v));
   funil.forEach((x) => { if (x.v === maior && !x.cor) x.cor = SLATE; });
   const p5 = pagina(5, 4, 'O que o cliente pergunta e onde o funil trava',

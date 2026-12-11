@@ -717,16 +717,19 @@ a.lu-ctl-sinal:hover { border-color: var(--lu-ink4); }
 .dg-dica { margin: 0; }
 .slot-dg-visor { overflow-x: auto; padding-bottom: 24px; }
 
-/* O relatório é sempre "papel": claro, azul-marinho e dourado, igual em tema escuro ou claro */
-.dg-doc { --dg-navy: #111c2e; --dg-gold: #c9a227; --dg-ink: #1d2533; --dg-ink2: #5d6676; --dg-line: #d9dde4; --dg-panel: #eef1f5;
+/* O relatório é sempre "papel" nas cores da LevelUp: capa grafite com verde neon, páginas claras com destaques em verde */
+.dg-doc { --dg-navy: #121412; --dg-gold: #80ff00; --dg-gold-ink: #3d7a0a; --dg-ink: #1a1c1a; --dg-ink2: #5f645f; --dg-line: #dfe3db; --dg-panel: #f1f5ec;
   display: grid; gap: 24px; justify-content: center; color: var(--dg-ink); font-family: var(--lu-sans), system-ui, sans-serif; letter-spacing: 0; }
 .dg-pg { position: relative; width: 210mm; height: 297mm; box-sizing: border-box; padding: 18mm 17mm 16mm; background: #fff; overflow: hidden;
   display: flex; flex-direction: column; box-shadow: 0 10px 40px rgba(0, 0, 0, .25); page: dg; break-after: page; }
 .dg-pg:last-child { break-after: auto; }
-.dg-run { display: flex; justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid var(--dg-line); font-size: 8.5pt; letter-spacing: .14em; text-transform: uppercase; color: var(--dg-ink2); }
+.dg-run-marca { display: inline-flex; align-items: center; gap: 7px; }
+.dg-run-logo { width: 14px; height: 14px; }
+.dg-run { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--dg-line); font-size: 8.5pt; letter-spacing: .14em; text-transform: uppercase; color: var(--dg-ink2); }
 .dg-body { flex: 1; display: flex; flex-direction: column; gap: 10px; padding-top: 22px; min-height: 0; }
 .dg-foot { display: flex; justify-content: space-between; padding-top: 8px; font-size: 7.5pt; color: var(--dg-ink2); }
-.dg-kicker { margin: 0; font-size: 9pt; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--dg-gold); }
+.dg-kicker { margin: 0; font-size: 9pt; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--dg-gold-ink); display: flex; align-items: center; gap: 8px; }
+.dg-kicker::before { content: ''; width: 18px; height: 3px; border-radius: 2px; background: var(--dg-gold); }
 .dg-h { margin: 0; font-size: 19pt; line-height: 1.3; font-weight: 650; color: var(--dg-navy); letter-spacing: -.01em; }
 .dg-lead { margin: 0 0 4px; font-size: 10.5pt; line-height: 1.5; color: var(--dg-ink2); }
 .dg-h3 { margin: 10px 0 4px; font-size: 11pt; font-weight: 650; color: var(--dg-navy); }
@@ -737,16 +740,17 @@ a.lu-ctl-sinal:hover { border-color: var(--lu-ink4); }
 .dg-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
 .dg-boxes { gap: 28px; align-items: stretch; margin-top: 6px; }
 
-.dg-capa { background: var(--dg-navy); color: #fff; padding: 26mm 17mm 18mm; }
+.dg-capa { background: radial-gradient(120% 70% at 100% 0%, rgba(128, 255, 0, .16), transparent 55%), radial-gradient(80% 50% at 0% 100%, rgba(61, 107, 20, .35), transparent 60%), #0a0b0a; color: #f7f8f8; padding: 22mm 17mm 18mm; }
+.dg-capa-logo { width: 15mm; height: 15mm; display: block; margin-bottom: 16mm; }
 .dg-capa-top i { display: block; width: 22mm; height: 2px; background: var(--dg-gold); margin-bottom: 12px; }
 .dg-capa-top p { margin: 0; font-size: 9pt; letter-spacing: .3em; text-transform: uppercase; color: var(--dg-gold); }
-.dg-capa-mid { margin-top: 70mm; }
+.dg-capa-mid { margin-top: 52mm; }
 .dg-capa h1 { margin: 0; font-size: 32pt; line-height: 1.18; font-weight: 650; letter-spacing: -.015em; }
-.dg-capa-sub { margin: 22mm 0 0; max-width: 165mm; font-size: 12pt; line-height: 1.55; color: #c5cbd6; }
+.dg-capa-sub { margin: 22mm 0 0; max-width: 165mm; font-size: 12pt; line-height: 1.55; color: #d0d6e0; }
 .dg-capa-pe { margin-top: auto; display: flex; justify-content: space-between; align-items: end; font-size: 9pt; }
 .dg-capa-pe dl { margin: 0; display: grid; gap: 4px; }
 .dg-capa-pe dl div { display: flex; gap: 5px; }
-.dg-capa-pe dt { font-weight: 700; } .dg-capa-pe dd { margin: 0; color: #c5cbd6; }
+.dg-capa-pe dt { font-weight: 700; } .dg-capa-pe dd { margin: 0; color: #d0d6e0; }
 .dg-capa-pe > span { letter-spacing: .3em; text-transform: uppercase; color: var(--dg-gold); font-size: 8pt; }
 
 .dg-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 8px 0 10px; }
@@ -769,8 +773,8 @@ a.lu-ctl-sinal:hover { border-color: var(--lu-ink4); }
 .dg-met td:first-child { width: 22%; color: var(--dg-ink); }
 .dg-plano td:nth-child(3), .dg-plano td:nth-child(4), .dg-plano th:nth-child(3), .dg-plano th:nth-child(4) { width: 13%; text-align: center; }
 .dg-tag { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 7pt; font-weight: 700; letter-spacing: .06em; }
-.dg-tag.alto { background: #fbefc9; color: #8a6a00; } .dg-tag.medio { background: #e3e7ee; color: var(--dg-navy); }
-.dg-tag.baixo { background: #e1f2e6; color: #1e6b3a; } .dg-tag.suporte { background: #e3f4ea; color: #1e6b3a; }
+.dg-tag.alto { background: #80ff00; color: #0a0b0a; } .dg-tag.medio { background: #e4ebdc; color: var(--dg-navy); }
+.dg-tag.baixo { background: #fff; color: var(--dg-gold-ink); box-shadow: inset 0 0 0 1px #b9dd93; } .dg-tag.suporte { background: #121412; color: #80ff00; }
 
 .dg-ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 10pt; line-height: 1.5; }
 .dg-ul2 { grid-template-columns: 1fr 1fr; column-gap: 28px; margin-top: 6px; }
@@ -803,8 +807,8 @@ a.lu-ctl-sinal:hover { border-color: var(--lu-ink4); }
 .dg-assina { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--dg-line); display: grid; gap: 2px; }
 .dg-assina b { font-size: 12pt; color: var(--dg-navy); } .dg-assina span { font-size: 8.5pt; color: var(--dg-ink2); }
 
-.dg-doc.editando [data-k] { outline: 1px dashed rgba(201, 162, 39, .7); outline-offset: 2px; border-radius: 2px; cursor: text; }
-.dg-doc.editando [data-k]:focus { outline: 2px solid var(--dg-gold); background: #fffbea; }
+.dg-doc.editando [data-k] { outline: 1px dashed rgba(61, 122, 10, .7); outline-offset: 2px; border-radius: 2px; cursor: text; }
+.dg-doc.editando [data-k]:focus { outline: 2px solid var(--dg-gold-ink); background: #f4ffe8; }
 .dg-capa [data-k]:focus { background: rgba(255, 255, 255, .08); }
 
 @page dg { size: A4; margin: 0; }
