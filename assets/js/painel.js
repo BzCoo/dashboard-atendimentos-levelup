@@ -1,7 +1,7 @@
-import { $, $$, el, clone, rpc, fmt, delta, isNum, toast, metaPara, frenteMeta, addDias, irPara, rotuloComp } from './core.js?v=202612111156';
-import { montarFiltros } from './filtros.js?v=202612111156';
-import * as G from './charts.js?v=202612111156';
-import { montarChegada } from './chegada.js?v=202612111156';
+import { $, $$, el, clone, rpc, fmt, delta, isNum, toast, metaPara, frenteMeta, addDias, irPara, rotuloComp } from './core.js?v=202612111157';
+import { montarFiltros } from './filtros.js?v=202612111157';
+import * as G from './charts.js?v=202612111157';
+import { montarChegada } from './chegada.js?v=202612111157';
 
 const KPIS = [
   ['atendimentos', fmt.int, 'var_atendimentos', 'pct', null],

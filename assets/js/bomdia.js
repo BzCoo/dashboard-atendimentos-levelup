@@ -1,7 +1,7 @@
 /* Central LevelUp › Bom dia: textos de segunda a sexta, liga/desliga e grupos que recebem.
    Quem envia é o fluxo n8n "WhatsApp - Bom dia grupos etiqueta CRM" (9h15), que lê esta configuração no banco. */
-import { $, $$, el, clone, rpc, fmt, toast, sb } from './core.js?v=202612111156';
-import { N8N_BOMDIA } from './config.js?v=202612111156';
+import { $, $$, el, clone, rpc, fmt, toast, sb } from './core.js?v=202612111157';
+import { N8N_BOMDIA } from './config.js?v=202612111157';
 
 const DIAS = { segunda: 'segunda', terca: 'terça', quarta: 'quarta', quinta: 'quinta', sexta: 'sexta' };
 const formatar = (alvo, texto) => {

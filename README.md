@@ -150,7 +150,7 @@ V=$(date +%Y%m%d%H%M); sed -i -E "s/\?v=[0-9]+/?v=$V/g" index.html assets/js/*.j
 
 ## Comunicação › Relatórios PDF (Dev e Gestor)
 
-Diagnóstico Comercial de 7 páginas (capa, sumário executivo, demanda por horário, velocidade por consultor, temas e funil, plano de 90 dias, metodologia) nas cores da LevelUp (capa grafite com verde neon, páginas claras com destaques em verde).
+Diagnóstico Comercial de 7 páginas (capa, sumário executivo, demanda por horário, velocidade por consultor, temas e funil, plano de 90 dias, metodologia) nas cores da LevelUp em versão sóbria (capa grafite, páginas claras, grafite e verde escuro da marca nos gráficos).
 
 - **Gerar:** escolha o cliente, o período (até 120 dias) e o horário comercial da loja. A página chama o fluxo n8n `DASH ATENDIMENTOS - Diagnóstico comercial (Relatórios PDF)` (webhook `dash-diagnostico`), que confere o login da equipe, calcula os números no banco (`dash_atend.diagnostico_dados`), conta o funil direto no CRM, escreve os textos com IA (com textos por regras de reserva) e salva em `dash_atend.diagnosticos`.
 - **Revisar:** "Editar textos" deixa qualquer texto editável no próprio relatório; "Salvar textos" grava. Números e gráficos vêm dos dados e não mudam.
