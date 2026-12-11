@@ -1,4 +1,4 @@
-import { $, clone, PRESETS, intervalo, presetDe, trocarFiltros, COMPARAR } from './core.js?v=202612111158';
+import { $, clone, PRESETS, intervalo, presetDe, trocarFiltros, COMPARAR } from './core.js?v=202612111200';
 
 /* Barra de filtros (loja + período). Mudanças vão para a URL, que recarrega a página atual. */
 export const montarFiltros = (slot, ctx, rota) => {

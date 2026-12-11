@@ -2,8 +2,8 @@
    Quem calcula e escreve é o fluxo n8n "DASH ATENDIMENTOS - Diagnóstico comercial (Relatórios PDF)":
    números do banco, funil direto do CRM e textos pela IA (com textos padrão de reserva).
    Aqui a equipe gera, revisa e edita os textos, e baixa o PDF (impressão do navegador em A4). */
-import { $, $$, el, clone, rpc, toast, sb, hoje, addDias, LOGO } from './core.js?v=202612111158';
-import { N8N_DIAGNOSTICO } from './config.js?v=202612111158';
+import { $, $$, el, clone, rpc, toast, sb, hoje, addDias, LOGO } from './core.js?v=202612111200';
+import { N8N_DIAGNOSTICO } from './config.js?v=202612111200';
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const DIAS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
@@ -57,8 +57,8 @@ const definir = (obj, cam, v) => {
 
 /* ---------- Gráficos simples (HTML e SVG, sem biblioteca) ---------- */
 // Cores da LevelUp em versão sóbria para papel: grafite e o verde escuro da marca; o neon só em detalhes finos
-// NAVY = série de base (verde-claro acinzentado), GOLD = destaque (verde da marca)
-const NAVY = '#c3d4b1', GOLD = '#4f8a24', SLATE = '#4f8a24';
+// NAVY = série de base (cinza claro), GOLD = destaque (lima LevelUp suavizado)
+const NAVY = '#cfd4d9', GOLD = '#8ccf3f', SLATE = '#8ccf3f';
 
 const grafHoras = (porHora, horario) => {
   const W = 680, H = 190, base = 168, top = 22, bw = W / 24;
@@ -69,7 +69,7 @@ const grafHoras = (porHora, horario) => {
   svg.setAttribute('aria-label', 'Leads novos por hora do dia');
   const add = (tag, at, txt) => { const e = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(at)) e.setAttribute(k, v); if (txt != null) e.textContent = txt; svg.append(e); return e; };
   const [h0, h1] = (horario?.semana || ['08:00', '18:00']).map((x) => Number(String(x).slice(0, 2)) + Number(String(x).slice(3, 5)) / 60);
-  add('rect', { x: h0 * bw, y: 6, width: (h1 - h0) * bw, height: base - 6, fill: '#f7f8f6' });
+  add('rect', { x: h0 * bw, y: 6, width: (h1 - h0) * bw, height: base - 6, fill: '#f6f7f8' });
   add('text', { x: ((h0 + h1) / 2) * bw, y: 16, 'text-anchor': 'middle', class: 'dg-svg-cap' }, 'horário comercial');
   porHora.forEach((x) => {
     const h = ((base - top) * x.n) / max;
