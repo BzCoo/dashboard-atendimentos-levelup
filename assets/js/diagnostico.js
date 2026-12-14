@@ -2,8 +2,8 @@
    Quem calcula e escreve é o fluxo n8n "DASH ATENDIMENTOS - Diagnóstico comercial (Relatórios PDF)":
    números do banco, funil direto do CRM e textos pela IA (com textos padrão de reserva).
    Aqui a equipe gera, revisa e edita os textos, e baixa o PDF (impressão do navegador em A4). */
-import { $, $$, el, clone, rpc, toast, sb, hoje, addDias, LOGO } from './core.js?v=202612141615';
-import { N8N_DIAGNOSTICO } from './config.js?v=202612141615';
+import { $, $$, el, clone, rpc, toast, sb, hoje, addDias, LOGO } from './core.js?v=202612141633';
+import { N8N_DIAGNOSTICO } from './config.js?v=202612141633';
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const DIAS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
@@ -116,9 +116,9 @@ const logo = (id, cls) => { const t = document.createElement('template'); t.inne
 // Textos padrão da seção "Oportunidades recuperadas" (para relatórios gerados antes dela existir).
 // No PDF o trabalho aparece como acompanhamento da loja; a origem (automações) só aparece na tela da equipe.
 const textosRetomadas = (ret) => ({
-  titulo: ret.visitas_ia || ret.avancaram ? 'Conversas que iam esfriar viraram visita.' : 'Conversas paradas voltaram a andar.',
+  titulo: ret.visitas_ia ? 'Conversas que iam esfriar viraram visita.' : ret.avancos_ia || ret.avancaram ? 'Conversas que iam esfriar avançaram no funil.' : 'Conversas paradas voltaram a andar.',
   lead: 'Além do atendimento do dia a dia, as conversas foram acompanhadas de perto: clientes que tinham parado de responder foram procurados de novo, e cada visita combinada no WhatsApp foi registrada no CRM para o consultor dar sequência.',
-  leitura: `**Leitura.** São negócios que normalmente se perdem sem ninguém perceber: o cliente some por alguns dias, a conversa fica no fim da lista e a visita combinada não chega ao CRM. ${ret.responderam ? `Só no período, ${nf(ret.responderam)} clientes voltaram a conversar` : 'No período, conversas paradas voltaram a andar'}${ret.visitas_ia ? ` e ${nf(ret.visitas_ia)} visitas foram registradas a partir da conversa` : ''}. Manter esse acompanhamento ativo é o que transforma volume de leads em visitas na loja.`,
+  leitura: `**Leitura.** São negócios que normalmente se perdem sem ninguém perceber: o cliente some por alguns dias, a conversa fica no fim da lista e a visita combinada não chega ao CRM. ${ret.responderam ? `Só no período, ${nf(ret.responderam)} clientes voltaram a conversar` : 'No período, conversas paradas voltaram a andar'}${ret.avancos_ia > ret.visitas_ia ? ` e ${nf(ret.avancos_ia)} avanços no funil foram registrados a partir da conversa` : ret.visitas_ia ? ` e ${nf(ret.visitas_ia)} visitas foram registradas a partir da conversa` : ''}. Manter esse acompanhamento ativo é o que transforma volume de leads em visitas na loja.`,
 });
 
 /* ---------- Montagem do relatório (7 páginas A4) ---------- */
@@ -234,18 +234,19 @@ const montar = (r, editando) => {
       const cons = curto(c.consultor || '');
       const passos = c.tipo === 'visita'
         ? [passo(dia(c.contato_em), 'Primeiro contato pelo WhatsApp'),
-           passo(dia(c.av_em), `${etapaBonita(c.etapa)} combinada na conversa e registrada no CRM` + (dias(c.contato_em, c.av_em) >= 4 ? ` (${dias(c.contato_em, c.av_em)} dias depois)` : ''))]
+           passo(dia(c.av_em), (/visit|agend/i.test(c.etapa) ? `${etapaBonita(c.etapa)} combinada na conversa e registrada no CRM` : `Avançou para ${etapaBonita(c.etapa)} pela conversa, registrado no CRM`) + (dias(c.contato_em, c.av_em) >= 4 ? ` (${dias(c.contato_em, c.av_em)} dias depois)` : ''))]
         : [passo(dia(c.contato_em), c.parado_dias ? `Retomada após ${c.parado_dias} dias sem conversa` : 'Retomada de conversa parada'),
            passo(dia(c.resp_em), 'Cliente voltou a responder'),
            ...(c.etapa ? [passo(dia(c.av_em), `Avançou para ${etapaBonita(c.etapa)}`)] : [])];
       return el('div', { class: 'dg-caso' },
         el('div', { class: 'dg-caso-top' }, el('b', { text: curtoNome(c.nome) }), el('span', { text: cons })),
         el('ol', { class: 'dg-caso-passos' }, ...passos),
-        el('p', { class: 'dg-interno', text: c.tipo === 'visita' ? 'Interno: movido pelo Pipeline Inteligente' : 'Interno: respondeu a um disparo automático' + (c.etapa ? ' e avançou depois' : '') }));
+        el('p', { class: 'dg-interno', text: c.tipo === 'visita' ? 'Interno: movido pelo Pipeline Inteligente (IA)' : 'Interno: respondeu a um disparo automático' + (c.etapa ? ' e avançou depois' : '') }));
     };
     const kpis = [
       ret.responderam ? { v: nf(ret.responderam), l: `clientes parados há mais de 7 dias voltaram a conversar com a loja${ret.parados_contatados ? ` (de ${nf(ret.parados_contatados)} recontatados)` : ''}` } : null,
-      ret.visitas_ia ? { v: nf(ret.visitas_ia), l: 'visitas combinadas no WhatsApp identificadas e registradas no CRM' } : null,
+      ret.avancos_ia > ret.visitas_ia ? { v: nf(ret.avancos_ia), l: `avanços no funil identificados nas conversas e registrados no CRM${ret.visitas_ia ? `, ${nf(ret.visitas_ia)} deles visitas` : ''}` }
+        : ret.visitas_ia ? { v: nf(ret.visitas_ia), l: 'visitas combinadas no WhatsApp identificadas e registradas no CRM' } : null,
       ret.avancaram ? { v: nf(ret.avancaram), l: 'conversas retomadas que avançaram de etapa no funil' } : null,
       ret.organizados ? { v: nf(ret.organizados), l: 'leads tirados da fila "Aguardando atendimento" assim que receberam resposta' } : null,
     ].filter(Boolean).slice(0, 4);

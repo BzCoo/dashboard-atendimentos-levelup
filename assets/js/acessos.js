@@ -1,4 +1,4 @@
-import { $, $$, el, clone, rpc, funcaoAdmin, fmt, toast, copiar, gerarSenha, URL_SITE } from './core.js?v=202612141615';
+import { $, $$, el, clone, rpc, funcaoAdmin, fmt, toast, copiar, gerarSenha, URL_SITE } from './core.js?v=202612141633';
 
 const SITE = () => location.origin + location.pathname;
 

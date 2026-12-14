@@ -138,9 +138,9 @@ const textos = {
   s7: (() => {
     const r = d.retomadas || {};
     return {
-      titulo: r.visitas_ia || r.avancaram ? 'Conversas que iam esfriar viraram visita.' : 'Conversas paradas voltaram a andar.',
+      titulo: r.visitas_ia ? 'Conversas que iam esfriar viraram visita.' : r.avancos_ia || r.avancaram ? 'Conversas que iam esfriar avançaram no funil.' : 'Conversas paradas voltaram a andar.',
       lead: 'Além do atendimento do dia a dia, as conversas foram acompanhadas de perto: clientes que tinham parado de responder foram procurados de novo, e cada visita combinada no WhatsApp foi registrada no CRM para o consultor dar sequência.',
-      leitura: `**Leitura.** São negócios que normalmente se perdem sem ninguém perceber: o cliente some por alguns dias, a conversa fica no fim da lista e a visita combinada não chega ao CRM. ${r.responderam ? `Só no período, ${fmt(r.responderam)} clientes voltaram a conversar` : 'No período, conversas paradas voltaram a andar'}${r.visitas_ia ? ` e ${fmt(r.visitas_ia)} visitas foram registradas a partir da conversa` : ''}. Manter esse acompanhamento ativo é o que transforma volume de leads em visitas na loja.`,
+      leitura: `**Leitura.** São negócios que normalmente se perdem sem ninguém perceber: o cliente some por alguns dias, a conversa fica no fim da lista e a visita combinada não chega ao CRM. ${r.responderam ? `Só no período, ${fmt(r.responderam)} clientes voltaram a conversar` : 'No período, conversas paradas voltaram a andar'}${r.avancos_ia > r.visitas_ia ? ` e ${fmt(r.avancos_ia)} avanços no funil foram registrados a partir da conversa` : r.visitas_ia ? ` e ${fmt(r.visitas_ia)} visitas foram registradas a partir da conversa` : ''}. Manter esse acompanhamento ativo é o que transforma volume de leads em visitas na loja.`,
     };
   })(),
   s6: {
@@ -159,7 +159,7 @@ const resumo = {
   temas_pct: tp, conversas_com_sinal_de_compra_aguardando: sinal,
   funil_aberto: etapas, vendas_registradas: vendas, oportunidades_novas: d.novas_oportunidades, sem_origem: d.sem_origem,
   pos_venda: posBase, encerradas_sem_venda: encBase,
-  conversas_retomadas: d.retomadas ? { clientes_parados_7d_recontatados: d.retomadas.parados_contatados, voltaram_a_conversar: d.retomadas.responderam, avancaram_de_etapa: d.retomadas.avancaram, visitas_registradas_a_partir_da_conversa: d.retomadas.visitas_ia, leads_organizados_na_fila: d.retomadas.organizados } : null,
+  conversas_retomadas: d.retomadas ? { clientes_parados_7d_recontatados: d.retomadas.parados_contatados, voltaram_a_conversar: d.retomadas.responderam, avancaram_de_etapa: d.retomadas.avancaram, visitas_registradas_a_partir_da_conversa: d.retomadas.visitas_ia, avancos_no_funil_registrados_a_partir_da_conversa: d.retomadas.avancos_ia, leads_organizados_na_fila: d.retomadas.organizados } : null,
 };
 
 const sistema = `Você é analista sênior de inteligência comercial da Level Up Marketing, especialista em varejo automotivo (lojas de carros e motos) que atendem pelo WhatsApp com CRM.

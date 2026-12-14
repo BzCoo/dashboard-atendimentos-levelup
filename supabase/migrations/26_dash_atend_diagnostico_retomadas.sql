@@ -20,7 +20,8 @@ BEGIN
       WHERE m.author_type = 'automation' AND m.direction = 'outbound' AND m.sent_at >= v_ini AND m.sent_at < v_fim),
     ms AS MATERIALIZED (
       SELECT m.attendance_id, m.sent_at, m.direction FROM metrics_dev.ghl_messages m
-      WHERE m.attendance_id IN (SELECT DISTINCT attendance_id FROM am) AND NOT COALESCE(m.is_system_event, false)),
+      WHERE m.attendance_id IN (SELECT DISTINCT attendance_id FROM am) AND NOT COALESCE(m.is_system_event, false)
+        AND m.sent_at >= v_ini - interval '8 days' AND m.sent_at < v_fim + interval '8 days'),
     -- primeiro disparo para quem estava sem falar com a loja havia 7 dias ou mais
     parados AS (
       SELECT DISTINCT ON (am.attendance_id) am.attendance_id, am.sent_at FROM am
@@ -31,7 +32,7 @@ BEGIN
     resp AS (
       SELECT p.*,
         (SELECT min(ms.sent_at) FROM ms WHERE ms.attendance_id = p.attendance_id AND ms.direction = 'inbound' AND ms.sent_at > p.sent_at + interval '3 minutes' AND ms.sent_at < p.sent_at + interval '7 days') AS resp_em,
-        (SELECT max(ms.sent_at) FROM ms WHERE ms.attendance_id = p.attendance_id AND ms.sent_at < p.sent_at - interval '1 minute') AS antes
+        (SELECT max(x.sent_at) FROM metrics_dev.ghl_messages x WHERE x.attendance_id = p.attendance_id AND x.sent_at < p.sent_at - interval '1 minute' AND NOT COALESCE(x.is_system_event, false)) AS antes
       FROM parados p),
     retomadas AS (
       SELECT r.*, a.contact_name, a.assigned_user_name_snapshot, a.ghl_account_id,
