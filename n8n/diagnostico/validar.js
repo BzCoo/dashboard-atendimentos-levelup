@@ -32,5 +32,6 @@ const contas = (r && Array.isArray(r.contas) ? r.contas : []).filter((c) => Numb
 if (!contas.length) return falha('Esse cliente não tem subcontas ativas.');
 const ids = contas.map((c) => Number(c.id));
 // Valores já conferidos: só números, datas e horas validadas entram na consulta
-const sql = `SET statement_timeout = '150s'; SELECT dash_atend.diagnostico_dados(ARRAY[${ids.join(',')}]::bigint[], '${inicio}', '${fim}', '${JSON.stringify(horario)}'::jsonb) AS dados;`;
+const arr = `ARRAY[${ids.join(',')}]::bigint[]`;
+const sql = `SET statement_timeout = '170s'; SELECT dash_atend.diagnostico_dados(${arr}, '${inicio}', '${fim}', '${JSON.stringify(horario)}'::jsonb) || jsonb_build_object('retomadas', dash_atend.diagnostico_retomadas(${arr}, '${inicio}', '${fim}')) AS dados;`;
 return [{ json: { ok: true, user: r.user, cliente_id: cliente, cliente: r.cliente, contas, inicio, fim, horario, sql } }];

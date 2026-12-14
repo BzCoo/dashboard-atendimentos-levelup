@@ -1,19 +1,19 @@
-import { sb, $, $$, clone, rpc, toast, lerRota, irPara, trocarFiltros, LOGO, RETORNO_AUTH, URL_SITE, baixarCsv, temaSalvo, aplicarTema } from './core.js?v=202612111200';
-import { renderPainel } from './painel.js?v=202612111200';
-import { renderAcessos } from './acessos.js?v=202612111200';
-import { renderRelatorio } from './relatorio.js?v=202612111200';
-import { renderMetas } from './metas.js?v=202612111200';
-import { renderEtapas } from './etapas.js?v=202612111200';
-import { renderVendedor } from './vendedor.js?v=202612111200';
-import { renderSaude } from './saude.js?v=202612111200';
-import { renderContas } from './contas.js?v=202612111200';
-import { renderBomDia } from './bomdia.js?v=202612111200';
-import { renderDisparos } from './disparos.js?v=202612111200';
-import { renderControle } from './controle.js?v=202612111200';
-import { renderAutomacoes } from './automacoes.js?v=202612111200';
-import { renderTrafegoResultados } from './trafego-resultados.js?v=202612111200';
-import { renderTrafego } from './trafego.js?v=202612111200';
-import { renderDiagnostico } from './diagnostico.js?v=202612111200';
+import { sb, $, $$, clone, rpc, toast, lerRota, irPara, trocarFiltros, LOGO, RETORNO_AUTH, URL_SITE, baixarCsv, temaSalvo, aplicarTema } from './core.js?v=202612141615';
+import { renderPainel } from './painel.js?v=202612141615';
+import { renderAcessos } from './acessos.js?v=202612141615';
+import { renderRelatorio } from './relatorio.js?v=202612141615';
+import { renderMetas } from './metas.js?v=202612141615';
+import { renderEtapas } from './etapas.js?v=202612141615';
+import { renderVendedor } from './vendedor.js?v=202612141615';
+import { renderSaude } from './saude.js?v=202612141615';
+import { renderContas } from './contas.js?v=202612141615';
+import { renderBomDia } from './bomdia.js?v=202612141615';
+import { renderDisparos } from './disparos.js?v=202612141615';
+import { renderControle } from './controle.js?v=202612141615';
+import { renderAutomacoes } from './automacoes.js?v=202612141615';
+import { renderTrafegoResultados } from './trafego-resultados.js?v=202612141615';
+import { renderTrafego } from './trafego.js?v=202612141615';
+import { renderDiagnostico } from './diagnostico.js?v=202612141615';
 
 // [título, função, quem pode abrir] — 'equipe' = Dev ou Gestor; 'dev' = só Dev (o banco confere de novo)
 const PAGINAS_ADM = {

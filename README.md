@@ -155,6 +155,7 @@ Diagnóstico Comercial de 7 páginas (capa, sumário executivo, demanda por hor�
 - **Gerar:** escolha o cliente, o período (até 120 dias) e o horário comercial da loja. A página chama o fluxo n8n `DASH ATENDIMENTOS - Diagnóstico comercial (Relatórios PDF)` (webhook `dash-diagnostico`), que confere o login da equipe, calcula os números no banco (`dash_atend.diagnostico_dados`), conta o funil direto no CRM, escreve os textos com IA (com textos por regras de reserva) e salva em `dash_atend.diagnosticos`.
 - **Revisar:** "Editar textos" deixa qualquer texto editável no próprio relatório; "Salvar textos" grava. Números e gráficos vêm dos dados e não mudam.
 - **Baixar PDF:** usa a impressão do navegador em A4 ("Salvar como PDF", margens "Nenhuma", gráficos de fundo ligado).
+- **Oportunidades recuperadas (página 6):** clientes parados há 7+ dias que voltaram a conversar, visitas combinadas no WhatsApp registradas no CRM e leads tirados da fila "Aguardando", com casos nominais. Vem de `dash_atend.diagnostico_retomadas` (disparos automáticos, Pipeline Inteligente e varredura). No PDF aparece como acompanhamento da loja; a origem de cada caso (linha "Interno", em laranja) só aparece na tela da equipe e nunca vai para o PDF.
 - **Lista de conversas (CSV):** contatos com sinal de compra aguardando retorno, para entregar à gestão da loja (fica fora do PDF).
 - Código do fluxo em `n8n/diagnostico/` e banco em `supabase/migrations/25_dash_atend_diagnostico.sql`.
 

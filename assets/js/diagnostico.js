@@ -2,8 +2,8 @@
    Quem calcula e escreve é o fluxo n8n "DASH ATENDIMENTOS - Diagnóstico comercial (Relatórios PDF)":
    números do banco, funil direto do CRM e textos pela IA (com textos padrão de reserva).
    Aqui a equipe gera, revisa e edita os textos, e baixa o PDF (impressão do navegador em A4). */
-import { $, $$, el, clone, rpc, toast, sb, hoje, addDias, LOGO } from './core.js?v=202612111200';
-import { N8N_DIAGNOSTICO } from './config.js?v=202612111200';
+import { $, $$, el, clone, rpc, toast, sb, hoje, addDias, LOGO } from './core.js?v=202612141615';
+import { N8N_DIAGNOSTICO } from './config.js?v=202612141615';
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const DIAS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
@@ -113,6 +113,14 @@ const colunasTemas = (temas) => {
 
 const logo = (id, cls) => { const t = document.createElement('template'); t.innerHTML = LOGO(id + '-' + Math.random().toString(36).slice(2, 7), cls); return t.content.firstChild; };
 
+// Textos padrão da seção "Oportunidades recuperadas" (para relatórios gerados antes dela existir).
+// No PDF o trabalho aparece como acompanhamento da loja; a origem (automações) só aparece na tela da equipe.
+const textosRetomadas = (ret) => ({
+  titulo: ret.visitas_ia || ret.avancaram ? 'Conversas que iam esfriar viraram visita.' : 'Conversas paradas voltaram a andar.',
+  lead: 'Além do atendimento do dia a dia, as conversas foram acompanhadas de perto: clientes que tinham parado de responder foram procurados de novo, e cada visita combinada no WhatsApp foi registrada no CRM para o consultor dar sequência.',
+  leitura: `**Leitura.** São negócios que normalmente se perdem sem ninguém perceber: o cliente some por alguns dias, a conversa fica no fim da lista e a visita combinada não chega ao CRM. ${ret.responderam ? `Só no período, ${nf(ret.responderam)} clientes voltaram a conversar` : 'No período, conversas paradas voltaram a andar'}${ret.visitas_ia ? ` e ${nf(ret.visitas_ia)} visitas foram registradas a partir da conversa` : ''}. Manter esse acompanhamento ativo é o que transforma volume de leads em visitas na loja.`,
+});
+
 /* ---------- Montagem do relatório (7 páginas A4) ---------- */
 const montar = (r, editando) => {
   const d = r.dados || {}, t = r.textos || {};
@@ -203,9 +211,55 @@ const montar = (r, editando) => {
       el('table', { class: 'dg-tab' }, el('thead', {}, el('tr', {}, el('th', { text: 'Base' }), el('th', { class: 'n', text: 'Contatos' }), el('th', { text: 'Uso recomendado' }))),
         el('tbody', {}, ...t.s4.ativos.map((a, i) => el('tr', {}, tx('td', `s4.ativos.${i}.base`), el('td', { class: 'n', text: a.n }), tx('td', `s4.ativos.${i}.uso`)))))) : null);
 
+
+  // Oportunidades recuperadas (só em relatórios que têm esses dados)
+  const ret = d.retomadas;
+  let pRet = null;
+  if (ret && (ret.responderam || ret.avancos_ia || ret.organizados)) {
+    if (!t.s7) t.s7 = textosRetomadas(ret, cliente);
+    const curtoNome = (n) => {
+      const ps = String(n || '').replace(/[^\p{L}\s'-]/gu, ' ').trim().split(/\s+/).filter(Boolean);
+      if (!ps.length) return 'Cliente';
+      const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+      return ps.length > 1 ? `${cap(ps[0])} ${ps[ps.length - 1].charAt(0).toUpperCase()}.` : cap(ps[0]);
+    };
+    const dia = (x) => (x ? new Date(x).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : '');
+    const dias = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
+    const etapaBonita = (e) => String(e || '').charAt(0).toUpperCase() + String(e || '').slice(1).toLowerCase();
+    const casos = [...(ret.casos || []).filter((c) => c.tipo === 'retomada' && c.etapa),
+      ...(ret.casos || []).filter((c) => c.tipo === 'visita'),
+      ...(ret.casos || []).filter((c) => c.tipo === 'retomada' && !c.etapa)].slice(0, 6);
+    const passo = (quando, texto) => el('li', {}, el('b', { text: quando }), el('span', { text: texto }));
+    const cartao = (c) => {
+      const cons = curto(c.consultor || '');
+      const passos = c.tipo === 'visita'
+        ? [passo(dia(c.contato_em), 'Primeiro contato pelo WhatsApp'),
+           passo(dia(c.av_em), `${etapaBonita(c.etapa)} combinada na conversa e registrada no CRM` + (dias(c.contato_em, c.av_em) >= 4 ? ` (${dias(c.contato_em, c.av_em)} dias depois)` : ''))]
+        : [passo(dia(c.contato_em), c.parado_dias ? `Retomada após ${c.parado_dias} dias sem conversa` : 'Retomada de conversa parada'),
+           passo(dia(c.resp_em), 'Cliente voltou a responder'),
+           ...(c.etapa ? [passo(dia(c.av_em), `Avançou para ${etapaBonita(c.etapa)}`)] : [])];
+      return el('div', { class: 'dg-caso' },
+        el('div', { class: 'dg-caso-top' }, el('b', { text: curtoNome(c.nome) }), el('span', { text: cons })),
+        el('ol', { class: 'dg-caso-passos' }, ...passos),
+        el('p', { class: 'dg-interno', text: c.tipo === 'visita' ? 'Interno: movido pelo Pipeline Inteligente' : 'Interno: respondeu a um disparo automático' + (c.etapa ? ' e avançou depois' : '') }));
+    };
+    const kpis = [
+      ret.responderam ? { v: nf(ret.responderam), l: `clientes parados há mais de 7 dias voltaram a conversar com a loja${ret.parados_contatados ? ` (de ${nf(ret.parados_contatados)} recontatados)` : ''}` } : null,
+      ret.visitas_ia ? { v: nf(ret.visitas_ia), l: 'visitas combinadas no WhatsApp identificadas e registradas no CRM' } : null,
+      ret.avancaram ? { v: nf(ret.avancaram), l: 'conversas retomadas que avançaram de etapa no funil' } : null,
+      ret.organizados ? { v: nf(ret.organizados), l: 'leads tirados da fila "Aguardando atendimento" assim que receberam resposta' } : null,
+    ].filter(Boolean).slice(0, 4);
+    pRet = (n, num) => pagina(n, num, 'Oportunidades recuperadas',
+      tx('h2', 's7.titulo', { class: 'dg-h' }), tx('p', 's7.lead', { class: 'dg-lead' }),
+      el('div', { class: 'dg-kpis', style: `grid-template-columns:repeat(${kpis.length},1fr)` }, ...kpis.map((k, i) => el('div', { class: 'dg-kpi' + (i === 0 ? ' prim' : '') }, el('b', { text: k.v }), el('span', { text: k.l })))),
+      casos.length ? el('h3', { class: 'dg-h3', text: 'Casos do período' }) : null,
+      casos.length ? el('div', { class: 'dg-casos' }, ...casos.map(cartao)) : null,
+      tx('div', 's7.leitura', { class: 'dg-box' }));
+  }
+
   // 6. Plano de ação
   const nivel = (v) => el('span', { class: 'dg-tag ' + ({ ALTO: 'alto', 'MÉDIO': 'medio', BAIXO: 'baixo', SUPORTE: 'suporte' }[v] || ''), text: v });
-  const p6 = pagina(6, 5, 'Plano de ação',
+  const p6 = (n, num) => pagina(n, num, 'Plano de ação',
     tx('h2', 's5.titulo', { class: 'dg-h' }), tx('p', 's5.lead', { class: 'dg-lead' }),
     el('table', { class: 'dg-tab dg-plano' },
       el('thead', {}, el('tr', {}, el('th', { text: '#' }), el('th', { text: 'Iniciativa' }), el('th', { text: 'Impacto' }), el('th', { text: 'Esforço' }))),
@@ -229,7 +283,7 @@ const montar = (r, editando) => {
     ['Exclusões', 'Contatos identificados como "não é lead" e registros internos do sistema'],
     ['Temas de conversa', 'Classificação por termos-chave (por exemplo: financiamento, parcela, entrada, troca, avaliação, endereço, horário)'],
   ];
-  const p7 = pagina(7, 6, 'Metodologia',
+  const p7 = (n, num) => pagina(n, num, 'Metodologia',
     el('h2', { class: 'dg-h', text: 'Base de dados e premissas' }),
     el('p', { class: 'dg-lead', text: 'Leitura direta do CRM e das conversas de WhatsApp registradas no período.' }),
     el('table', { class: 'dg-tab dg-met' }, el('thead', {}, el('tr', {}, el('th', { text: 'Item' }), el('th', { text: 'Detalhe' }))),
@@ -237,7 +291,8 @@ const montar = (r, editando) => {
     el('h3', { class: 'dg-h3', text: 'Limitações' }), lista('s6.limitacoes'),
     el('div', { class: 'dg-assina' }, el('b', { text: 'Level Up Marketing' }), el('span', { text: 'Inteligência comercial, CRM e automação para o varejo automotivo.' })));
 
-  return el('div', { class: 'dg-doc' + (editando ? ' editando' : '') }, capa, p2, p3, p4, p5, p6, p7);
+  const finais = [pRet, p6, p7].filter(Boolean).map((f, i) => f(6 + i, 5 + i));
+  return el('div', { class: 'dg-doc' + (editando ? ' editando' : '') }, capa, p2, p3, p4, p5, ...finais);
 };
 
 /* ---------- Página ---------- */
